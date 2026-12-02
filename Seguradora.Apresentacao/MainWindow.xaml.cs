@@ -14,88 +14,37 @@ using Seguradora.Negocio;
 
 namespace Seguradora.Apresentacao
 {
-    /// <summary>
-    /// Interaction logic for MainWindow.xaml
-    /// </summary>
     public partial class MainWindow : Window
     {
-        private ClienteService _clienteService = new ClienteService();
-        //private TextBox txtEmail;
-
         public MainWindow()
         {
             InitializeComponent();
-
-            //txtEmail = (TextBox)this.FindName("txtEmail");
-
-            //btnSalvar.Click += btnSalvar_Click;
-
-            // Tenta carregar os dados, mas captura o erro para não quebrar a janela
-            try
-            {
-                CarregarClientes();
-            }
-            catch (Exception ex)
-            {
-                // Mostra a mensagem real do erro (se houver uma exceção interna, mostra ela)
-                MessageBox.Show(ex.InnerException?.Message ?? ex.Message, "Erro ao conectar ao banco");
-            }
         }
 
-        private void CarregarClientes()
+        // Método genérico para trocar a tela no painel
+        public void AbrirTela(UserControl tela)
         {
-            dgClientes.ItemsSource = null;
-            dgClientes.ItemsSource = _clienteService.ObterTodos();
-        }       
-
-        private void btnAbrirCadastro_Click(object sender, RoutedEventArgs e)
-        {
-            // Instancia a nova janela que criamos anteriormente
-            var janelaCadastro = new CadastroClienteWindow();
-
-            // Abre a janela como modal (bloqueia a MainWindow até que ela seja fechada)
-            bool? resultado = janelaCadastro.ShowDialog();
-
-            // Se o usuário clicou em "Salvar" na nova janela, atualiza o DataGrid
-            if (resultado == true)
-            {
-                CarregarClientes();
-            }
+            AreaPrincipal.Content = tela;
         }
 
-        private void btnPesquisar_Click(object sender, RoutedEventArgs e)
-        {
-            // TODO: Implemente a lógica de pesquisa aqui
-            string termoPesquisa = txtPesquisaNome.Text.Trim();
-
-            // Se o campo estiver vazio, recarrega todos os clientes
-            if (string.IsNullOrWhiteSpace(termoPesquisa))
-            {
-                CarregarClientes();
-                return;
-            }
-
-            // Atualiza o DataGrid com o resultado da pesquisa
-            dgClientes.ItemsSource = null;
-            dgClientes.ItemsSource = _clienteService.PesquisarPorNome(termoPesquisa);
-        }
-
-        private void btnLimpar_Click(object sender, RoutedEventArgs e)
-        {
-            txtPesquisaNome.Clear();
-            CarregarClientes(); // Recarrega a lista completa
-        }
-
+        // Evento do clique no menu "Cliente"
         private void MenuCadastrarCliente_Click(object sender, RoutedEventArgs e)
         {
-            // TODO: Implemente a lógica de cadastro de cliente aqui
-            var janelaCadastro = new CadastroClienteWindow();
-            bool? resultado = janelaCadastro.ShowDialog();
+            // Cria a tela de cadastro (que agora é um UserControl)
+            var telaCadastro = new TelaCadastroCliente();
 
-            if (resultado == true)
-            {
-                CarregarClientes(); // Atualiza o DataGrid após cadastrar
-            }
+            // Abre dentro do painel branco
+            AbrirTela(telaCadastro);
+        }
+
+        // Evento do clique no menu "Veiculo"
+        private void MenuCadastrarVeiculo_Click(object sender, RoutedEventArgs e)
+        {
+            // Instancia a tela de veículo
+            var telaVeiculo = new TelaCadastroVeiculo();
+
+            // Abre dentro do painel branco
+            AbrirTela(telaVeiculo);
         }
     }
 }

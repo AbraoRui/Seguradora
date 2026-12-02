@@ -1,0 +1,99 @@
+﻿<UserControl x:Class="Seguradora.Apresentacao.TelaCadastroVeiculo"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        mc:Ignorable="d"
+        d:DesignHeight="600" d:DesignWidth="800">
+
+    <Grid HorizontalAlignment="Center" VerticalAlignment="Stretch" Width="600" Margin="0,20,0,20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <!-- 0: Pesquisa -->
+            <RowDefinition Height="*"/>
+            <!-- 1: Grid -->
+            <RowDefinition Height="Auto"/>
+            <!-- 2: Botões -->
+        </Grid.RowDefinitions>
+
+        <!-- GroupBox de Pesquisa -->
+        <GroupBox Grid.Row="0" Header="Pesquisar Veiculo" Margin="0,0,0,10">
+            <Grid Margin="10,15,10,15">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="80"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <Label Content="Nome:" Grid.Column="0" VerticalAlignment="Center"/>
+                <TextBox Grid.Column="1" x:Name="txtPesquisa" Height="29" VerticalContentAlignment="Center" Margin="0,0,10,0"/>
+                <Button Grid.Column="2" x:Name="btnPesquisarVeiculo" Content="Pesquisar" Width="100" Height="29" Click="btnPesquisar_Click"/>
+            </Grid>
+        </GroupBox>
+
+        <!-- GroupBox da Listagem -->
+        <GroupBox Grid.Row="1" Header="Veículos" Margin="0,0,0,10" 
+                  VerticalAlignment="Stretch" VerticalContentAlignment="Stretch">
+
+            <DataGrid x:Name="dgVeiculos" 
+                      AutoGenerateColumns="False" 
+                      IsReadOnly="True" 
+                      CanUserAddRows="False"
+                      SelectionMode="Single"
+                      GridLinesVisibility="All"
+                      AlternatingRowBackground="#F9F9F9"
+                      Background="White"
+                      Margin="10"
+                      MinHeight="200" SelectionChanged="dgVeiculos_SelectionChanged">
+
+                <DataGrid.Columns>
+                    <!-- Ajuste as colunas conforme o modelo de Veiculo que você criar -->
+                    <DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="50"/>
+                    <DataGridTextColumn Header="Placa" Binding="{Binding Placa}" Width="100"/>
+                    <DataGridTextColumn Header="Marca" Binding="{Binding Marca}" Width="120"/>
+                    <DataGridTextColumn Header="Modelo" Binding="{Binding Modelo}" Width="*"/>
+                </DataGrid.Columns>
+            </DataGrid>
+        </GroupBox>
+
+        <!-- GroupBox de Ações -->
+        <GroupBox Grid.Row="2" Header="Ações" Margin="0,0,0,0">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="10,15,10,15">
+
+                <Button x:Name="btnInserirVeiculo" Content="Inserir" Width="90" Height="30" Margin="0,0,10,0" Click="BtnInserirVeiculo_Click"/>
+
+                <!-- Os botões Alterar e Desativar começam desabilitados via código C# -->
+                <Button x:Name="btnAlterarVeiculo" Content="Alterar" Width="90" Height="30" Margin="0,0,10,0" Click="btnAlterarVeiculo_Click">
+                    <Button.Style>
+                        <Style TargetType="Button">
+                            <Setter Property="IsEnabled" Value="True"/>
+                            <Style.Triggers>
+                                <!-- O segredo está aqui: ElementName aponta para o seu DataGrid de veículos -->
+                                <DataTrigger Binding="{Binding SelectedItem, ElementName=dgVeiculos}" Value="{x:Null}">
+                                    <Setter Property="IsEnabled" Value="False"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                </Button>
+                <Button x:Name="btnDesativarVeiculo" Content="Desativar" Width="90" Height="30" Margin="0,0,10,0" Click="btnDesativarVeiculo_Click">
+                    <Button.Style>
+                        <Style TargetType="Button">
+                            <Setter Property="IsEnabled" Value="True"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding SelectedItem, ElementName=dgVeiculos}" Value="{x:Null}">
+                                    <Setter Property="IsEnabled" Value="False"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                </Button>
+
+                <Button x:Name="btnFechar" Content="Fechar" Width="90" Height="30" Click="btnFecharVeiculo_Click"/>
+
+            </StackPanel>
+        </GroupBox>
+        
+
+    </Grid>
+</UserControl>

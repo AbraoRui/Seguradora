@@ -15,6 +15,8 @@ namespace Seguradora.Dados
         // Representa a tabela de Clientes no banco de dados
         public DbSet<Cliente> Clientes { get; set; }
 
+        public DbSet<Veiculo> Veiculos { get; set; }
+
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
             // String de conexão com o SQL Server LocalDB

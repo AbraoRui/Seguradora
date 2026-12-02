@@ -41,6 +41,38 @@ namespace Seguradora.Negocio
                               .ToList();
             }
         }
+
+        public void AtualizarCliente(Cliente clienteAtualizado)
+        {
+            using (var context = new SeguradoraContext())
+            {
+                // 1. Busca o cliente original no banco de dados
+                var clienteNoBanco = context.Clientes.Find(clienteAtualizado.Id);
+
+                if (clienteNoBanco != null)
+                {
+                    // 2. Transfere os dados novos para o objeto que o banco conhece
+                    clienteNoBanco.Nome = clienteAtualizado.Nome;
+                    clienteNoBanco.CPF = clienteAtualizado.CPF;
+                    clienteNoBanco.Email = clienteAtualizado.Email;
+                    clienteNoBanco.Cep = clienteAtualizado.Cep;
+                    clienteNoBanco.Logradouro = clienteAtualizado.Logradouro;
+                    clienteNoBanco.Numero = clienteAtualizado.Numero;
+                    clienteNoBanco.Complemento = clienteAtualizado.Complemento;
+                    clienteNoBanco.Bairro = clienteAtualizado.Bairro;
+                    clienteNoBanco.Cidade = clienteAtualizado.Cidade;
+                    clienteNoBanco.Uf = clienteAtualizado.Uf;
+                    clienteNoBanco.Ativo = clienteAtualizado.Ativo;
+
+                    // 3. Salva as alterações
+                    context.SaveChanges();
+                }
+                else
+                {
+                    throw new Exception("Cliente não encontrado no banco de dados.");
+                }
+            }
+        }
+
     }
-    
 }
