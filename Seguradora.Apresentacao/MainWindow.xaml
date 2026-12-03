@@ -50,6 +50,21 @@
                         </Style>
                     </MenuItem.Style>
                 </MenuItem>
+                <!--Cadastrar Seguradora-->
+                <MenuItem Header="Seguradora" Click="MenuCadastrarSeguradora_Click" Padding="15,8">
+                    <MenuItem.Style>
+                        <Style TargetType="MenuItem">
+                            <Setter Property="Background" Value="White"/>
+                            <Setter Property="Foreground" Value="#333333"/>
+                            <Setter Property="FontWeight" Value="SemiBold"/>
+                            <Style.Triggers>
+                                <Trigger Property="IsHighlighted" Value="True">
+                                    <Setter Property="Background" Value="#E0E0E0"/>
+                                </Trigger>
+                            </Style.Triggers>
+                        </Style>
+                    </MenuItem.Style>
+                </MenuItem>
             </MenuItem>
         </Menu>
 

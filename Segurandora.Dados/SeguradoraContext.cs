@@ -17,6 +17,8 @@ namespace Seguradora.Dados
 
         public DbSet<Veiculo> Veiculos { get; set; }
 
+        public DbSet<Seguradora.Dados.Models.Seguradora> Seguradoras { get; set; }
+
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
             // String de conexão com o SQL Server LocalDB

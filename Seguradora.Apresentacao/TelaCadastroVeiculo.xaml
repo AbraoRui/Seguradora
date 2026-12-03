@@ -17,7 +17,7 @@
         </Grid.RowDefinitions>
 
         <!-- GroupBox de Pesquisa -->
-        <GroupBox Grid.Row="0" Header="Pesquisar Veiculo" Margin="0,0,0,10">
+        <GroupBox Grid.Row="0" Header="Pesquisar Veículo" Margin="0,0,0,10">
             <Grid Margin="10,15,10,15">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="80"/>
@@ -44,10 +44,12 @@
                       AlternatingRowBackground="#F9F9F9"
                       Background="White"
                       Margin="10"
-                      MinHeight="200" SelectionChanged="dgVeiculos_SelectionChanged">
+                      MinHeight="200" 
+                      SelectionChanged="dgVeiculos_SelectionChanged"
+                      MouseDoubleClick="dgVeiculos_MouseDoubleClick"
+                      Cursor="Hand">
 
                 <DataGrid.Columns>
-                    <!-- Ajuste as colunas conforme o modelo de Veiculo que você criar -->
                     <DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="50"/>
                     <DataGridTextColumn Header="Placa" Binding="{Binding Placa}" Width="100"/>
                     <DataGridTextColumn Header="Marca" Binding="{Binding Marca}" Width="120"/>
@@ -58,29 +60,18 @@
 
         <!-- GroupBox de Ações -->
         <GroupBox Grid.Row="2" Header="Ações" Margin="0,0,0,0">
-            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="10,15,10,15">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="10,15,10,15">
 
-                <Button x:Name="btnInserirVeiculo" Content="Inserir" Width="90" Height="30" Margin="0,0,10,0" Click="BtnInserirVeiculo_Click"/>
+                <!-- Botão Inserir -->
+                <Button x:Name="btnInserirVeiculo" Content="Inserir" Width="90" Height="30" Margin="5,0" Click="BtnInserirVeiculo_Click"/>
 
-                <!-- Os botões Alterar e Desativar começam desabilitados via código C# -->
-                <Button x:Name="btnAlterarVeiculo" Content="Alterar" Width="90" Height="30" Margin="0,0,10,0" Click="btnAlterarVeiculo_Click">
+                <!-- Botão Alterar (Desabilitado por padrão se nada estiver selecionado) -->
+                <Button x:Name="btnAlterarVeiculo" Content="Alterar" Width="90" Height="30" Margin="5,0" Click="btnAlterarVeiculo_Click">
                     <Button.Style>
                         <Style TargetType="Button">
                             <Setter Property="IsEnabled" Value="True"/>
                             <Style.Triggers>
-                                <!-- O segredo está aqui: ElementName aponta para o seu DataGrid de veículos -->
-                                <DataTrigger Binding="{Binding SelectedItem, ElementName=dgVeiculos}" Value="{x:Null}">
-                                    <Setter Property="IsEnabled" Value="False"/>
-                                </DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </Button.Style>
-                </Button>
-                <Button x:Name="btnDesativarVeiculo" Content="Desativar" Width="90" Height="30" Margin="0,0,10,0" Click="btnDesativarVeiculo_Click">
-                    <Button.Style>
-                        <Style TargetType="Button">
-                            <Setter Property="IsEnabled" Value="True"/>
-                            <Style.Triggers>
+                                <!-- Quando o SelectedItem do Grid for nulo, desabilita o botão -->
                                 <DataTrigger Binding="{Binding SelectedItem, ElementName=dgVeiculos}" Value="{x:Null}">
                                     <Setter Property="IsEnabled" Value="False"/>
                                 </DataTrigger>
@@ -89,11 +80,24 @@
                     </Button.Style>
                 </Button>
 
-                <Button x:Name="btnFechar" Content="Fechar" Width="90" Height="30" Click="btnFecharVeiculo_Click"/>
+                <!-- Botão Desativar (Desabilitado por padrão se nada estiver selecionado) -->
+                <Button x:Name="btnDesativarVeiculo" Content="Desativar" Width="90" Height="30" Margin="5,0" Click="btnDesativarVeiculo_Click">
+                    <Button.Style>
+                        <Style TargetType="Button">
+                            <Setter Property="IsEnabled" Value="True"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding SelectedItem, ElementName=dgVeiculos}" Value="{x:Null}">
+                                    <Setter Property="IsEnabled" Value="False"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                </Button>
+
+                <!-- Botão Fechar -->
+                <Button x:Name="btnFechar" Content="Fechar" Width="90" Height="30" Margin="5,0" Click="btnFecharVeiculo_Click"/>
 
             </StackPanel>
         </GroupBox>
-        
-
     </Grid>
 </UserControl>

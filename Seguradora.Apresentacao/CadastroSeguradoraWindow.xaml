@@ -1,0 +1,64 @@
+﻿<Window x:Class="Seguradora.Apresentacao.CadastroSeguradoraWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Seguradora" Height="350" Width="500"
+        WindowStartupLocation="CenterScreen" ResizeMode="NoResize"
+        Background="White">
+
+    <Grid Margin="15">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <!-- 0: Título -->
+            <RowDefinition Height="Auto"/>
+            <!-- 1: Código e Status -->
+            <RowDefinition Height="Auto"/>
+            <!-- 2: Nome -->
+            <RowDefinition Height="Auto"/>
+            <!-- 3: CNPJ -->
+            <RowDefinition Height="*"/>
+            <!-- 4: Espaço vazio -->
+            <RowDefinition Height="Auto"/>
+            <!-- 5: Botões -->
+        </Grid.RowDefinitions>
+
+        <!-- Título -->
+        <TextBlock Grid.Row="0" Text="Seguradora" FontSize="22" FontWeight="Bold" Margin="0,0,0,15"/>
+
+        <!-- Linha do Código e Status -->
+        <Grid Grid.Row="1" Margin="0,0,0,15">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="100"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <Label Grid.Column="0" Content="Código:" VerticalAlignment="Center"/>
+            <TextBox Grid.Column="1" x:Name="txtCodigo" Height="25" IsReadOnly="True" Background="#F0F0F0" VerticalContentAlignment="Center"/>
+
+            <Label Grid.Column="3" Content="Status:" VerticalAlignment="Center" Margin="0,0,5,0"/>
+            <RadioButton Grid.Column="4" x:Name="rbAtivo" Content="Ativo" IsChecked="True" VerticalAlignment="Center" Margin="0,0,10,0"/>
+            <RadioButton Grid.Column="5" x:Name="rbInativo" Content="Inativo" VerticalAlignment="Center" Foreground="Red"/>
+        </Grid>
+
+        <!-- Nome Completo -->
+        <StackPanel Grid.Row="2" Margin="0,0,0,10">
+            <Label Content="Nome (obrigatório):" Padding="0,0,0,5"/>
+            <TextBox x:Name="txtNome" Height="30" VerticalContentAlignment="Center"/>
+        </StackPanel>
+
+        <!-- CNPJ -->
+        <StackPanel Grid.Row="3" Margin="0,0,0,10">
+            <Label Content="CNPJ (obrigatório):" Padding="0,0,0,5"/>
+            <TextBox x:Name="txtCnpj" Height="30" VerticalContentAlignment="Center"/>
+        </StackPanel>
+
+        <!-- Botões -->
+        <StackPanel Grid.Row="5" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,15,0,0">
+            <Button x:Name="btnCancelar" Content="Cancelar" Width="90" Height="30" Margin="0,0,10,0" Click="btnCancelar_Click"/>
+            <Button x:Name="btnSalvar" Content="Salvar" Width="90" Height="30" Click="btnSalvar_Click"/>
+        </StackPanel>
+    </Grid>
+</Window>

@@ -6,7 +6,6 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
 using System.Net.Http;
-using System.Numerics;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
@@ -34,6 +33,9 @@ namespace Seguradora.Apresentacao
         private ICollectionView? _viewMarcas;
         private ICollectionView? _viewModelos;
 
+        // Flag para evitar que eventos limpem as listas durante a edição
+        private bool _carregandoEdicao = false;
+
         // Instância única da camada de negócio para a tela
         private readonly VeiculoService _veiculoService = new VeiculoService();
 
@@ -43,8 +45,6 @@ namespace Seguradora.Apresentacao
             ConfigurarApi();
         }
 
-        // REMOVIDA A CLASSE MarcaApi QUE ESTAVA AQUI DENTRO!
-
         private void ConfigurarApi()
         {
             apibrasilClient.DefaultRequestHeaders.Clear();
@@ -53,7 +53,143 @@ namespace Seguradora.Apresentacao
             apibrasilClient.DefaultRequestHeaders.Add("Accept", "application/json");
         }
 
-        // --- 1. BUSCA MARCAS NA API ---
+        // --- CONSTRUTOR DE EDIÇÃO ---
+        public CadastroVeiculoWindow(Veiculo veiculoExistente) : this()
+        {
+            // Assina o evento Loaded para carregar os dados de forma assíncrona
+            // Isso garante que a janela já esteja renderizada antes de buscar na API
+            this.Loaded += async (s, e) =>
+            {
+                await CarregarDadosParaEdicao(veiculoExistente);
+            };
+        }
+
+        // --- MÉTODO PARA CARREGAR E SELECIONAR OS DADOS NA ORDEM CORRETA ---
+        private async Task CarregarDadosParaEdicao(Veiculo veiculoExistente)
+        {
+            _carregandoEdicao = true;
+            try
+            {
+                Mouse.OverrideCursor = Cursors.Wait;
+
+                // 1. Preenche campos de texto simples
+                txtCodigo.Text = veiculoExistente.Id.ToString();
+                txtCor.Text = veiculoExistente.Cor;
+                txtPlaca.Text = veiculoExistente.Placa;
+
+                if (veiculoExistente.Ativo == true)
+                    rbAtivo.IsChecked = true;
+                else
+                    rbInativo.IsChecked = true;
+
+                // 2. CARREGAR MARCAS
+                if (!_marcasCarregadas)
+                {
+                    var responseMarcas = await fipeClient.GetAsync($"{FipeUrlBase}/brands");
+                    responseMarcas.EnsureSuccessStatusCode();
+                    var jsonMarcas = await responseMarcas.Content.ReadAsStringAsync();
+                    var marcasApi = JsonConvert.DeserializeObject<List<MarcaApi>>(jsonMarcas);
+
+                    if (marcasApi != null)
+                    {
+                        _viewMarcas = CollectionViewSource.GetDefaultView(marcasApi);
+                        _viewMarcas.Filter = FilterMarcas;
+                        cbMarca.ItemsSource = _viewMarcas;
+                        cbMarca.DisplayMemberPath = "name";
+                        cbMarca.SelectedValuePath = "code";
+                        _marcasCarregadas = true;
+                    }
+                }
+
+                // Seleciona a Marca
+                var marcaEncontrada = cbMarca.Items.OfType<MarcaApi>()
+                    .FirstOrDefault(m => m.name.Trim().Equals(veiculoExistente.Marca?.Trim(), StringComparison.OrdinalIgnoreCase));
+
+                if (marcaEncontrada != null)
+                {
+                    cbMarca.SelectedItem = marcaEncontrada;
+                }
+
+                // 3. CARREGAR MODELOS (dependente da marca)
+                if (marcaEncontrada != null)
+                {
+                    var responseModelos = await fipeClient.GetAsync($"{FipeUrlBase}/brands/{marcaEncontrada.code}/models");
+                    responseModelos.EnsureSuccessStatusCode();
+                    var jsonModelos = await responseModelos.Content.ReadAsStringAsync();
+                    var jToken = Newtonsoft.Json.Linq.JToken.Parse(jsonModelos);
+
+                    List<ModeloApi>? modelosApi = jToken.Type == Newtonsoft.Json.Linq.JTokenType.Array
+                        ? jToken.ToObject<List<ModeloApi>>()
+                        : jToken["modelos"]?.ToObject<List<ModeloApi>>() ?? new List<ModeloApi>();
+
+                    if (modelosApi != null && modelosApi.Count > 0)
+                    {
+                        _viewModelos = CollectionViewSource.GetDefaultView(modelosApi);
+                        _viewModelos.Filter = FilterModelos;
+                        cbModelo.ItemsSource = _viewModelos;
+                        cbModelo.DisplayMemberPath = "name";
+                        cbModelo.SelectedValuePath = "code";
+                        cbModelo.IsEnabled = true;
+                    }
+
+                    // Seleciona o Modelo
+                    var modeloEncontrado = cbModelo.Items.OfType<ModeloApi>()
+                        .FirstOrDefault(m => m.name.Trim().Equals(veiculoExistente.Modelo?.Trim(), StringComparison.OrdinalIgnoreCase));
+
+                    if (modeloEncontrado != null)
+                    {
+                        cbModelo.SelectedItem = modeloEncontrado;
+                    }
+                }
+
+                // 4. CARREGAR ANOS (dependente do modelo)
+                if (cbModelo.SelectedItem is ModeloApi modeloSelecionado && marcaEncontrada != null)
+                {
+                    var responseAnos = await fipeClient.GetAsync($"{FipeUrlBase}/brands/{marcaEncontrada.code}/models/{modeloSelecionado.code}/years");
+                    responseAnos.EnsureSuccessStatusCode();
+                    var jsonAnos = await responseAnos.Content.ReadAsStringAsync();
+                    var anosApi = JsonConvert.DeserializeObject<List<AnoApi>>(jsonAnos);
+
+                    if (anosApi != null && anosApi.Count > 0)
+                    {
+                        cbAno.ItemsSource = anosApi;
+                        cbAno.DisplayMemberPath = "name";
+                        cbAno.SelectedValuePath = "code";
+                        cbAno.IsEnabled = true;
+                        txtCor.IsEnabled = true;
+                    }
+
+                    // Seleciona o Ano (tenta o nome exato, depois tenta pelo prefixo de 4 dígitos)
+                    string anoBanco = veiculoExistente.Ano?.Trim() ?? "";
+
+                    var anoEncontrado = cbAno.Items.OfType<AnoApi>()
+                        .FirstOrDefault(a => a.name.Trim().Equals(anoBanco, StringComparison.OrdinalIgnoreCase));
+
+                    if (anoEncontrado == null && !string.IsNullOrEmpty(anoBanco))
+                    {
+                        anoEncontrado = cbAno.Items.OfType<AnoApi>()
+                            .FirstOrDefault(a => a.name.Trim().StartsWith(anoBanco, StringComparison.OrdinalIgnoreCase));
+                    }
+
+                    if (anoEncontrado != null)
+                    {
+                        cbAno.SelectedItem = anoEncontrado;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Erro ao carregar dados para edição: {ex.Message}", "Erro", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+            finally
+            {
+                _carregandoEdicao = false;
+                Mouse.OverrideCursor = null;
+                ValidarCamposObrigatorios();
+            }
+        }
+
+        // --- 1. BUSCA MARCAS NA API (Ao abrir o Dropdown) ---
         private async void cbMarca_DropDownOpened(object sender, EventArgs e)
         {
             if (_marcasCarregadas || cbMarca.Items.Count > 0) return;
@@ -73,7 +209,7 @@ namespace Seguradora.Apresentacao
                     _viewMarcas.Filter = FilterMarcas;
 
                     cbMarca.ItemsSource = _viewMarcas;
-                    cbMarca.DisplayMemberPath = "name"; // Usando a propriedade 'name' da classe de baixo
+                    cbMarca.DisplayMemberPath = "name";
                     cbMarca.SelectedValuePath = "code";
 
                     _marcasCarregadas = true;
@@ -92,6 +228,9 @@ namespace Seguradora.Apresentacao
         // --- 2. QUANDO UMA MARCA É SELECIONADA, BUSCA OS MODELOS ---
         private async void cbMarca_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
+            // Ignora o evento se estiver carregando dados de edição
+            if (_carregandoEdicao) return;
+
             if (cbMarca.SelectedItem == null || !(cbMarca.SelectedItem is MarcaApi marcaSelecionada))
             {
                 cbModelo.ItemsSource = null;
@@ -152,6 +291,9 @@ namespace Seguradora.Apresentacao
         // --- 3. QUANDO O MODELO É SELECIONADO, BUSCA OS ANOS ---
         private async void cbModelo_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
+            // Ignora o evento se estiver carregando dados de edição
+            if (_carregandoEdicao) return;
+
             if (cbModelo.SelectedItem is ModeloApi modeloSelecionado && cbMarca.SelectedItem is MarcaApi marcaSelecionada)
             {
                 cbAno.ItemsSource = null;
@@ -335,11 +477,7 @@ namespace Seguradora.Apresentacao
 
                 // 4. TRATAMENTO DO ANO (Extrai apenas os 4 primeiros caracteres)
                 // Ex: Se vier "2015-3" ou "2015 Flex", o Substring(0, 4) pega apenas "2015"
-                string anoString = ano.name.Substring(0, 4);
-
-                // Converte a string limpa para int
-                //int anoNumerico = 0;
-                //int.TryParse(anoString, out anoNumerico);
+                string anoString = ano.name.Length >= 4 ? ano.name.Substring(0, 4) : ano.name;
 
                 // 5. Cria o objeto Veiculo
                 var veiculo = new Veiculo
@@ -347,7 +485,7 @@ namespace Seguradora.Apresentacao
                     Placa = txtPlaca.Text.Trim().ToUpper(),
                     Marca = marca.name,
                     Modelo = modelo.name,
-                    Ano = cbAno.Text.Trim().ToUpper(),
+                    Ano = anoString, // Salva apenas os 4 primeiros dígitos
                     Cor = txtCor.Text.Trim(),
                     Ativo = rbAtivo.IsChecked == true
                 };
@@ -370,6 +508,8 @@ namespace Seguradora.Apresentacao
                 if (isEdicao)
                 {
                     MessageBox.Show("Veículo atualizado com sucesso!", "Sucesso", MessageBoxButton.OK, MessageBoxImage.Information);
+                    this.DialogResult = true; // Importante para o grid recarregar
+                    this.Close();
                 }
                 else
                 {
@@ -408,25 +548,9 @@ namespace Seguradora.Apresentacao
 
         private void txtCodigo_TextChanged(object sender, TextChangedEventArgs e)
         {
-
-        }
-
-        public CadastroVeiculoWindow(Veiculo veiculoExistente) : this()
-        {
-            txtCodigo.Text = veiculoExistente.Id.ToString();
-            cbMarca.Text = veiculoExistente.Marca;
-            cbModelo.Text = veiculoExistente.Modelo;
-            cbAno.Text = veiculoExistente.Ano;
-            txtCor.Text = veiculoExistente.Cor;
-            txtPlaca.Text = veiculoExistente.Placa;         
-
-            if (veiculoExistente.Ativo == true)
-                rbAtivo.IsChecked = true;
-            else
-                rbInativo.IsChecked = true;
+            // Método mantido vazio conforme seu código original
         }
     }
-
 
     // --- CLASSES DE MODELO PARA A API (FICAM AQUI FORA) ---
     public class MarcaApi
@@ -444,6 +568,4 @@ namespace Seguradora.Apresentacao
         public string code { get; set; }
         public string name { get; set; }
     }
- }
-
-   
+}

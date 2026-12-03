@@ -46,5 +46,16 @@ namespace Seguradora.Apresentacao
             // Abre dentro do painel branco
             AbrirTela(telaVeiculo);
         }
+
+        // Evento do clique no menu "Seguradora"
+        private void MenuCadastrarSeguradora_Click(object sender, RoutedEventArgs e)
+        {
+            // Instancia a tela de veículo
+            var telaSeguradora = new TelaCadastroSeguradora();
+
+            // Abre dentro do painel branco
+            AbrirTela(telaSeguradora);
+
+        }
     }
 }
